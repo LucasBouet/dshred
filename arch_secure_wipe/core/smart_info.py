@@ -37,15 +37,21 @@ def get_smart_info(device_path: str) -> SmartInfoResult:
             raw_output="",
             error="smartctl not installed (install smartmontools)",
         )
-    result = run_sync([exe, "-a", device_path], timeout_seconds=30)
+    # -T permissive: continue and return 0 when device lacks SMART (e.g. VirtualBox disks)
+    result = run_sync([exe, "-T", "permissive", "-a", device_path], timeout_seconds=30)
     raw = result.stdout + "\n" + result.stderr
-    if result.returncode != 0:
+    has_device_info = "INFORMATION SECTION" in result.stdout or "Device Model:" in result.stdout
+    smart_unavailable = "lacks SMART capability" in raw or "SMART support is: Unavailable" in raw
+    # Exit 4 = mandatory SMART command failed (e.g. device lacks SMART). Still show device info.
+    if result.returncode != 0 and not (result.returncode == 4 and has_device_info):
         return SmartInfoResult(
             summary=SmartSummary(raw=raw),
             raw_output=raw,
             error=result.stderr or f"smartctl exited {result.returncode}",
         )
     summary = parse_smartctl(result.stdout)
+    if smart_unavailable or (result.returncode == 4 and has_device_info):
+        summary.health = "Unavailable (device does not support SMART)"
     is_failing = summary.health == "FAILED" or (summary.reallocated_sectors or 0) > 0 or (summary.media_errors or 0) > 0
     return SmartInfoResult(summary=summary, raw_output=raw, is_failing=is_failing)
 

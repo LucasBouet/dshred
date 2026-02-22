@@ -1,0 +1,34 @@
+# Maintainer: Your Name <your.email@example.com>
+
+pkgname=arch-secure-wipe
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="GTK4 app for secure erase of HDD, SATA SSD, and NVMe drives on Arch Linux"
+arch=(any)
+url="https://github.com/yourusername/arch-secure-wipe"
+license=('GPL3')
+depends=(
+  python
+  gtk4
+  python-gobject
+)
+optdepends=(
+  'hdparm: ATA Secure Erase for SATA drives'
+  'nvme-cli: NVMe format/sanitize'
+  'smartmontools: SMART info and health'
+)
+# Build from current directory: run makepkg in the folder that contains this PKGBUILD and the app files
+source=()
+sha256sums=()
+
+package() {
+  cd "$startdir"
+  _inst="$pkgdir/usr/share/arch-secure-wipe"
+  install -d "$_inst"/{ui,core,utils}
+  install -m644 main.py README.md "$_inst/"
+  install -m644 ui/*.py "$_inst/ui/"
+  install -m644 core/*.py "$_inst/core/"
+  install -m644 utils/*.py "$_inst/utils/"
+  install -Dm755 arch-secure-wipe.sh "$pkgdir/usr/bin/arch-secure-wipe"
+  install -Dm644 arch-secure-wipe.desktop "$pkgdir/usr/share/applications/arch-secure-wipe.desktop"
+}

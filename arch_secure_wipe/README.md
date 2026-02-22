@@ -18,13 +18,17 @@ Production-grade GTK4 (PyGObject) application for Arch Linux to safely detect st
 
 ## Run
 
-Must be run as root:
+The app must run as root and needs your desktop session (D-Bus, display) to show the GUI. Use one of:
 
 ```bash
-sudo python3 main.py
-# or
-sudo ./main.py
+# Preserve session so GTK can use D-Bus (recommended)
+sudo -E env "PATH=$PATH" python3 main.py
+
+# Or preserve only what the GUI needs
+sudo --preserve-env=DBUS_SESSION_BUS_ADDRESS,DISPLAY,XAUTHORITY python3 main.py
 ```
+
+Plain `sudo python3 main.py` often fails with “Unable to acquire session bus” because the root environment has no D-Bus session.
 
 ## Features
 
@@ -51,6 +55,27 @@ sudo ./main.py
 - Batch wipe queue
 - Dry-run mode
 - Export wipe certificate (JSON/PDF)
+
+## Packaging / Distribution
+
+To build an Arch package that others can install with `pacman -U`:
+
+1. **From the project directory** (the one that contains `PKGBUILD`, `main.py`, etc.) run:
+   ```bash
+   makepkg -sf
+   ```
+   `-s` installs dependencies (python, gtk4, python-gobject); `-f` forces overwriting an existing package file.
+
+2. You get a `.pkg.tar.zst` file (e.g. `arch-secure-wipe-1.0.0-1-any.pkg.tar.zst`). Share that file; others install with:
+   ```bash
+   sudo pacman -U arch-secure-wipe-1.0.0-1-any.pkg.tar.zst
+   ```
+
+3. **After installing**, users can run:
+   - From the menu: **Arch Secure Wipe** (prompts for password via polkit).
+   - From terminal: `arch-secure-wipe` (run with `sudo -E env "PATH=$PATH" arch-secure-wipe` if you need the session for D-Bus).
+
+**Optional:** To publish on the AUR, add a `source` URL (e.g. GitHub release tarball), update `sha256sums`, and upload the PKGBUILD (and optionally `.SRCINFO` generated with `makepkg --printsrcinfo > .SRCINFO`).
 
 ## Safety rules
 

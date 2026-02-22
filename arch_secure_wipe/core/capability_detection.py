@@ -5,6 +5,7 @@ NVMe format/sanitize/crypto erase, FNA, namespace count.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional
@@ -84,11 +85,12 @@ def detect_nvme_capabilities(device_path: str) -> DriveCapabilities:
     if not exe:
         cap.error = "nvme-cli not installed"
         return cap
-    # id-ctrl on the namespace device (e.g. /dev/nvme0n1) or controller (nvme0)
+    # id-ctrl needs the controller device (e.g. /dev/nvme0), not the namespace (/dev/nvme0n1)
     base = device_path.replace("/dev/", "").strip()
-    if base.startswith("nvme") and "n" in base:
-        ctrl = base.split("n")[0]  # nvme0
-        ctrl_dev = f"/dev/{ctrl}"
+    # Match controller name: nvme + digits (e.g. nvme0 from nvme0n1)
+    ctrl_match = re.match(r"(nvme\d+)", base, re.IGNORECASE)
+    if ctrl_match:
+        ctrl_dev = f"/dev/{ctrl_match.group(1)}"
     else:
         ctrl_dev = device_path
     result_ctrl = run_sync([exe, "id-ctrl", ctrl_dev], timeout_seconds=10)

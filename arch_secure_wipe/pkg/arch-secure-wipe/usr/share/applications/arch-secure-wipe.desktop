@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Arch Secure Wipe
+Comment=Securely wipe HDD, SATA SSD, and NVMe drives
+Exec=sh -c 'pkexec env DBUS_SESSION_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS" DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" /usr/bin/arch-secure-wipe'
+Icon=edit-delete-symbolic
+Terminal=false
+Type=Application
+Categories=System;Settings;Utility;
+Keywords=wipe;secure;erase;disk;nvme;ssd;hdd;
+StartupNotify=true

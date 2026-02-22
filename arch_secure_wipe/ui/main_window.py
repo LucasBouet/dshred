@@ -120,7 +120,7 @@ class MainWindow(Gtk.ApplicationWindow):
         self._drive_list.connect("row-selected", self._on_drive_selected_row)
         scr_left = Gtk.ScrolledWindow()
         scr_left.set_child(self._drive_list)
-        scr_left.set_policy(Gtk.Policy.NEVER, Gtk.Policy.AUTOMATIC)
+        scr_left.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         left.append(scr_left)
         refresh_btn = Gtk.Button(label="Refresh")
         refresh_btn.connect("clicked", lambda _: self._refresh_drives())
@@ -154,7 +154,7 @@ class MainWindow(Gtk.ApplicationWindow):
         over_box.append(self._overview_serial)
         over_box.append(self._overview_size)
         over_box.append(self._overview_transport)
-        self._notebook.append(over_box, Gtk.Label(label="Overview"))
+        self._notebook.append_page(over_box, Gtk.Label(label="Overview"))
 
         # Tab: Security Capabilities
         cap_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -163,7 +163,7 @@ class MainWindow(Gtk.ApplicationWindow):
         scr_cap = Gtk.ScrolledWindow()
         scr_cap.set_child(self._cap_text)
         cap_box.append(scr_cap)
-        self._notebook.append(cap_box, Gtk.Label(label="Security Capabilities"))
+        self._notebook.append_page(cap_box, Gtk.Label(label="Security Capabilities"))
 
         # Tab: SMART
         smart_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -172,7 +172,7 @@ class MainWindow(Gtk.ApplicationWindow):
         scr_smart = Gtk.ScrolledWindow()
         scr_smart.set_child(self._smart_text)
         smart_box.append(scr_smart)
-        self._notebook.append(smart_box, Gtk.Label(label="SMART"))
+        self._notebook.append_page(smart_box, Gtk.Label(label="SMART"))
 
         # Tab: Wipe Options
         wipe_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -187,7 +187,7 @@ class MainWindow(Gtk.ApplicationWindow):
         self._wipe_btn.set_sensitive(False)
         self._wipe_btn.connect("clicked", self._on_wipe_clicked)
         wipe_box.append(self._wipe_btn)
-        self._notebook.append(wipe_box, Gtk.Label(label="Wipe Options"))
+        self._notebook.append_page(wipe_box, Gtk.Label(label="Wipe Options"))
 
         # Tab: Logs
         log_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -199,7 +199,7 @@ class MainWindow(Gtk.ApplicationWindow):
         log_refresh = Gtk.Button(label="Refresh logs")
         log_refresh.connect("clicked", lambda _: self._refresh_logs())
         log_box.append(log_refresh)
-        self._notebook.append(log_box, Gtk.Label(label="Logs"))
+        self._notebook.append_page(log_box, Gtk.Label(label="Logs"))
 
         right.append(self._notebook)
         main.append(right)
@@ -229,7 +229,7 @@ class MainWindow(Gtk.ApplicationWindow):
                 sub.add_css_class("removable")
             row.append(sub)
             list_row = Gtk.ListBoxRow(child=row)
-            list_row.set_data("drive", d)
+            list_row.drive = d  # store for row-selected/activated
             self._drive_list.append(list_row)
         self._selected_drive = None
         self._update_right_panel()
@@ -238,11 +238,11 @@ class MainWindow(Gtk.ApplicationWindow):
         if row is None:
             self._selected_drive = None
         else:
-            self._selected_drive = row.get_data("drive")
+            self._selected_drive = getattr(row, "drive", None)
         self._update_right_panel()
 
     def _on_drive_selected(self, _list: Gtk.ListBox, row: Gtk.ListBoxRow) -> None:
-        self._selected_drive = row.get_data("drive")
+        self._selected_drive = getattr(row, "drive", None)
         self._update_right_panel()
 
     def _update_right_panel(self) -> None:
