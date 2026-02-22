@@ -1,0 +1,5 @@
+# Arch Secure Wipe - Production dependencies
+# Python 3.10+
+# GTK4 and PyGObject are provided by system packages on Arch:
+#   pacman -S python-gobject gtk4
+PyGObject>=3.42.0
